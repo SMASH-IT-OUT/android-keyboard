@@ -1252,6 +1252,18 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             }
         }
 
+        if ((code == Constants.CODE_ENTER || code == Constants.CODE_SHIFT_ENTER)
+                && Settings.getInstance().getCurrent().mEnterHoldSubmits) {
+            // Long press on Enter submits, like the app's send button. Press/release give the
+            // same haptic and key highlight as a tap, at the moment the long press fires.
+            cancelKeyTracking();
+            sListener.onPressKey(Constants.CODE_SUBMIT_ENTER, 0 /* repeatCount */, true /* isSinglePointer */);
+            sListener.onCodeInput(Constants.CODE_SUBMIT_ENTER, Constants.NOT_A_COORDINATE,
+                    Constants.NOT_A_COORDINATE, false /* isKeyRepeat */);
+            sListener.onReleaseKey(Constants.CODE_SUBMIT_ENTER, false /* withSliding */);
+            return;
+        }
+
         if (code >= Constants.CODE_ACTION_0 && code <= Constants.CODE_ACTION_MAX) {
             cancelKeyTracking();
             sListener.onCodeInput(

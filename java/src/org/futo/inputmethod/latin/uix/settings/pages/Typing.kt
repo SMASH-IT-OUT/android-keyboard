@@ -636,6 +636,17 @@ val LongPressMenu = UserSettingsMenu(
             )
         },
 
+        userSettingDecorationOnly {
+            ScreenTitle(stringResource(R.string.morekey_settings_enter_title))
+        },
+
+        userSettingToggleSharedPrefs(
+            title = R.string.morekey_settings_enter_hold_submits,
+            subtitle = R.string.morekey_settings_enter_hold_submits_subtitle,
+            key = Settings.PREF_ENTER_HOLD_SUBMITS,
+            default = {true}
+        ),
+
         // TODO: Might not work well for showing up in search
         UserSetting(name = R.string.morekey_settings_layout) {
             val context = LocalContext.current

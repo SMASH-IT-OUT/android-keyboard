@@ -959,6 +959,9 @@ public final class InputLogic {
             case Constants.CODE_ACTION_PREVIOUS:
                 performEditorAction(EditorInfo.IME_ACTION_PREVIOUS);
                 break;
+            case Constants.CODE_SUBMIT_ENTER:
+                handleSubmitEnter(event, inputTransaction);
+                break;
             case Constants.CODE_LANGUAGE_SWITCH:
                 // obsolete
                 break;
@@ -2419,6 +2422,29 @@ public final class InputLogic {
     /**
      * @param actionId the action to perform
      */
+    /**
+     * Long press on Enter: run the field's IME action even when the field is multi-line and
+     * asks for Enter to add a new line (IME_FLAG_NO_ENTER_ACTION). A field with no action at
+     * all gets a plain Enter.
+     */
+    private void handleSubmitEnter(final Event event, final InputTransaction inputTransaction) {
+        final EditorInfo editorInfo = getCurrentInputEditorInfo();
+        final int actionId = editorInfo == null ? EditorInfo.IME_ACTION_NONE
+                : (editorInfo.actionLabel != null ? editorInfo.actionId
+                : editorInfo.imeOptions & EditorInfo.IME_MASK_ACTION);
+        if (editorInfo == null || (editorInfo.actionLabel == null
+                && actionId == EditorInfo.IME_ACTION_NONE)) {
+            final Event enterEvent = Event.createSoftwareKeypressEvent(Constants.CODE_ENTER,
+                    event.mKeyCode, event.mX, event.mY, event.isKeyRepeat());
+            handleNonSpecialCharacterEvent(enterEvent, inputTransaction);
+            inputTransaction.setDidAffectContents();
+            return;
+        }
+        // Same Chrome workaround as a tapped Enter: finish composing so the action is not ignored.
+        finishInput();
+        performEditorAction(actionId);
+    }
+
     private void performEditorAction(final int actionId) {
         rememberCommittedEmail();
         mConnection.performEditorAction(actionId);
