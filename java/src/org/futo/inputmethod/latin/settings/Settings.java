@@ -132,6 +132,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final int SPACEBAR_MODE_SWIPE_CURSOR_ONLY_LEGACY = 2; // Swipe and long-press+drag moves cursor
 
     public static final String PREF_SPACEBAR_HOLD_MODE = "pref_spacebar_hold_mode";
+    public static final String PREF_ENTER_HOLD_SUBMITS = "pref_enter_hold_submits";
     public static final String PREF_SPACEBAR_SWIPE_MODE = "pref_spacebar_swipe_mode";
     public static final int SPACEBAR_MODE_OFF = 0;
     public static final int SPACEBAR_MODE_CURSOR = 1;
