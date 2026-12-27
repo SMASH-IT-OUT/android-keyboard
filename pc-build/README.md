@@ -69,6 +69,13 @@ build-android.cmd -Playstore  the "playstore" flavor
 build-android.cmd -NoInstall  build + Desktop copy only, skip adb
 ```
 
+BuildBot builds this repo on Blackbox on every push to `master` and publishes
+the APK to the private `SMASH-IT-OUT/android-keyboard-releases`. It runs
+`pc-build\build.ps1 -NoInstall -OutDir out -OutName android-keyboard-V1.<n>.apk`,
+so the APK goes to the workspace's `out` folder, not the Desktop. Get the newest
+APK from that releases repo and open it on the phone; it installs over the last
+build because every build uses the same `java/shared.keystore`.
+
 It is self-healing — if the environment isn't set up, it runs
 `setup-android.cmd` for you rather than failing:
 

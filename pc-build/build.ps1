@@ -9,6 +9,9 @@
 #   build-android.cmd -Stable      the "stable" flavor instead of "unstable"
 #   build-android.cmd -Playstore   the "playstore" flavor
 #   build-android.cmd -NoInstall   build + Desktop copy only, skip adb
+#   build.ps1 -NoInstall -OutDir out -OutName FUTO-Keyboard-V1.9.apk
+#                                  BuildBot: the APK goes to OutDir (named
+#                                  OutName when given), never the Desktop
 #
 # The debug build (default) is signed with the checked-in java/shared.keystore,
 # so it installs straight onto a phone with no keystore setup. A release build
@@ -23,7 +26,11 @@ param(
   [switch]$Release,
   [switch]$Stable,
   [switch]$Playstore,
-  [switch]$NoInstall
+  [switch]$NoInstall,
+  # BuildBot builds this repo on Blackbox and publishes the APK. It asks for the
+  # file in its own folder and name so builds never pile up on that PC's Desktop.
+  [string]$OutDir = '',
+  [string]$OutName = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -227,7 +234,10 @@ $apk = $apk.FullName
 $versionName = if ($env:VERSION_NAME) { $env:VERSION_NAME } else { $flavor.ToLower() }
 $suffix = if ($Release) { '' } else { '-debug' }
 $safeName = ($versionName -replace '[^\w.\-]', '_')
-$target = Join-Path ([Environment]::GetFolderPath('Desktop')) "FUTO-Keyboard-$safeName$suffix.apk"
+$destDir = if ($OutDir) { $OutDir } else { [Environment]::GetFolderPath('Desktop') }
+if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }
+$destName = if ($OutName) { $OutName } else { "FUTO-Keyboard-$safeName$suffix.apk" }
+$target = Join-Path $destDir $destName
 Copy-Item $apk $target -Force
 Write-Host "APK: $target" -ForegroundColor Green
 
