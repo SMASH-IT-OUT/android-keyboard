@@ -205,6 +205,16 @@ android {
         testApplicationId 'org.futo.inputmethod.latin.tests'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = false
+
+        // ABI_FILTERS (e.g. "arm64-v8a") builds and packs native code for those CPUs only. BuildBot sets it so
+        // the APK carries only what Smash's Samsung A52 runs (28 Dec 2026), dropping x86, x86_64 and armeabi-v7a.
+        // Unset, every ABI is built, as upstream does.
+        def abiFilterEnv = System.getenv('ABI_FILTERS')
+        if (abiFilterEnv?.trim()) {
+            ndk {
+                abiFilters.addAll(abiFilterEnv.split(',').collect { it.trim() }.findAll { it })
+            }
+        }
     }
 
     bundle {
