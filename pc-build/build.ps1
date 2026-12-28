@@ -9,6 +9,7 @@
 #   build-android.cmd -Stable      the "stable" flavor instead of "unstable"
 #   build-android.cmd -Playstore   the "playstore" flavor
 #   build-android.cmd -NoInstall   build + Desktop copy only, skip adb
+#   build-android.cmd -Abi arm64-v8a   native code for the A52's CPU only
 #   build.ps1 -NoInstall -OutDir out -OutName FUTO-Keyboard-V1.9.apk
 #                                  BuildBot: the APK goes to OutDir (named
 #                                  OutName when given), never the Desktop
@@ -30,7 +31,10 @@ param(
   # BuildBot builds this repo on Blackbox and publishes the APK. It asks for the
   # file in its own folder and name so builds never pile up on that PC's Desktop.
   [string]$OutDir = '',
-  [string]$OutName = ''
+  [string]$OutName = '',
+  # -Abi arm64-v8a: native code for that CPU only (the Samsung A52), so the APK
+  # drops x86, x86_64 and armeabi-v7a. Comma-separate several. Empty = all.
+  [string]$Abi = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -178,6 +182,8 @@ try {
 # which is the correct encoding for that data. Set here so the child gradle -> child
 # python inherit it. (generate.py is also fixed at source, but this covers any
 # other Python the build shells out to.)
+if ($Abi) { $env:ABI_FILTERS = $Abi; Write-Host "ABIs: $Abi only" -ForegroundColor Cyan } else { Remove-Item Env:ABI_FILTERS -ErrorAction SilentlyContinue }
+
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
 

@@ -71,8 +71,10 @@ build-android.cmd -NoInstall  build + Desktop copy only, skip adb
 
 BuildBot builds this repo on Blackbox on every push to `master` and publishes
 the APK to the private `SMASH-IT-OUT/android-keyboard-releases`. It runs
-`pc-build\build.ps1 -NoInstall -OutDir out -OutName android-keyboard-V1.<n>.apk`,
-so the APK goes to the workspace's `out` folder, not the Desktop. Get the newest
+`pc-build\build.ps1 -Release -Abi arm64-v8a -NoInstall -OutDir out -OutName android-keyboard-V1.<n>.apk`,
+so the APK goes to the workspace's `out` folder, not the Desktop. `-Release` shrinks the code and `-Abi arm64-v8a`
+keeps only the native code the Samsung A52 runs (Smash, 28 Dec 2026). The rest of the size is the voice, text
+prediction and swipe models. Get the newest
 APK from that releases repo and open it on the phone; it installs over the last
 build because every build uses the same `java/shared.keystore`.
 
