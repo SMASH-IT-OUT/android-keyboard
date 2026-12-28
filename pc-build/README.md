@@ -40,7 +40,7 @@ Installs, checking before acting so re-runs are safe:
    pinned download URL 404s (Google rotates the build number), get the current
    "Command line tools only" zip from <https://developer.android.com/studio>
    and update the URL in `pc-build/setup.ps1`.
-3. SDK licenses + `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`,
+3. SDK licenses + `platform-tools`, `platforms;android-37.1`, `build-tools;37.0.0`,
    **`ndk;28.2.13676358`** and **`cmake;3.22.1`** — the NDK version matches
    `build.gradle`'s `ndkVersion` and the CMake version matches the native code's
    `cmake_minimum_required`. (These match `.ci/Dockerfile`, so a local build
@@ -48,7 +48,7 @@ Installs, checking before acting so re-runs are safe:
    and an Android 35 system image.
 4. `local.properties` (repo root) pointing Gradle at the SDK — no env vars.
 5. **Git submodules** (`git submodule update --init --recursive`). The build
-   needs them (keyboard layouts, `libs/` .aar dependencies, voice/swipe models,
+   needs them (keyboard layouts, voice/swipe models,
    translations, themes, large resources). Some are hosted on gitlab.futo.org /
    Hugging Face; if one can't be fetched, setup names it and continues — re-run
    when you have access, or fetch it manually.

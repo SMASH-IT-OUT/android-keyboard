@@ -21,6 +21,7 @@ import org.futo.inputmethod.latin.uix.theme.presets.DynamicSystemTheme
 import org.futo.inputmethod.latin.uix.theme.presets.Emerald
 import org.futo.inputmethod.latin.uix.theme.presets.Gradient1
 import org.futo.inputmethod.latin.uix.theme.presets.HotDog
+import org.futo.inputmethod.latin.uix.theme.presets.SamsungDark
 import org.futo.inputmethod.latin.uix.theme.presets.Snowfall
 import org.futo.inputmethod.latin.uix.theme.presets.SteelGray
 import org.futo.inputmethod.latin.uix.theme.presets.Sunflower
@@ -37,6 +38,9 @@ data class ThemeOption(
 )
 
 val ThemeOptions = mapOf(
+    // Samsung keyboard look (Smash, Dec 2026): first in the list and the default.
+    SamsungDark.key to SamsungDark,
+
     DefaultDarkScheme.key to DefaultDarkScheme,
     DefaultLightScheme.key to DefaultLightScheme,
 
@@ -71,11 +75,8 @@ fun defaultThemeOption(context: Context): ThemeOption =
     if(context.resources.getBoolean(R.bool.use_dev_styling)) {
         DevTheme
     } else {
-        if(DynamicSystemTheme.available(context)) {
-            DynamicSystemTheme
-        } else {
-            DefaultDarkScheme
-        }
+        // Samsung keyboard look (Smash, Dec 2026): the Samsung dark theme is the default.
+        SamsungDark
     }
 
 fun getThemeOption(context: Context, key: String): ThemeOption? {

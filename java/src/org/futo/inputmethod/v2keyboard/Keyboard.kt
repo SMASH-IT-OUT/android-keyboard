@@ -8,7 +8,9 @@ import org.futo.inputmethod.latin.settings.Settings
 
 object RowKeyListSerializer : SpacedListSerializer<Key>(KeyPathSerializer)
 
-const val NumberRowHeight: Double = 0.8
+// Samsung keyboard look (Smash, Dec 2026): on the A52 the number row is 114 px tall
+// against 131.5 px for a letter row, so 0.867 of a row.
+const val NumberRowHeight: Double = 0.867
 
 enum class RowNumberRowMode(val displayByDefault: Boolean, val displayWhenExplicitlyActive: Boolean, val displayWhenExplicitlyInactive: Boolean) {
     Default(true, true, true),
@@ -70,7 +72,8 @@ data class Row(
      */
     val attributes: KeyAttributes = KeyAttributes(
         style = when {
-            numbers != null -> KeyVisualStyle.NoBackground
+            // Samsung keyboard look: the number keys are boxed like the letter keys.
+            numbers != null -> KeyVisualStyle.Normal
             bottom  != null -> KeyVisualStyle.Functional
             else  -> null
         },
@@ -133,11 +136,16 @@ val DefaultNumberRowClassic = Row(
 val DefaultBottomRow = Row(
     bottom = listOf(
         TemplateSymbolsKey,
-        ContextualKey(fallbackKey = BaseKey(",")),
+        // Samsung keyboard look: comma and period are drawn like letter keys, not
+        // like the darker functional keys around them.
+        ContextualKey(
+            attributes = KeyAttributes(style = KeyVisualStyle.Normal),
+            fallbackKey = BaseKey(",", attributes = KeyAttributes(style = KeyVisualStyle.Normal))
+        ),
         TemplateActionKey,
         TemplateSpaceKey,
         TemplateOptionalZWNJKey,
-        TemplatePeriodKey,
+        SamsungPeriodKey,
         TemplateEnterKey
     )
 )

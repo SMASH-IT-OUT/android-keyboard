@@ -123,19 +123,17 @@ if ($needJdk) {
 # Chosen JDK first on PATH so gradlew's child processes agree with JAVA_HOME.
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 
-# The build needs its git submodules (layouts, libs, models, …). If a key one is
-# empty, fetch them now so the build does not fail with a cryptic missing-file
-# error. setup.ps1 does this too, but a build invoked directly should self-heal.
-$needSub = $false
-foreach ($p in @('libs', 'java\assets\layouts')) {
-  $full = Join-Path $repoRoot $p
-  if (-not (Test-Path $full) -or -not (Get-ChildItem $full -Force -ErrorAction SilentlyContinue)) { $needSub = $true }
-}
-if ($needSub -and (Get-Command git -ErrorAction SilentlyContinue)) {
-  Write-Host 'Fetching git submodules the build needs...' -ForegroundColor Yellow
+# The build needs its git submodules (layouts, models, swipe, ...). Bring them in
+# line with this commit on every build: upstream FUTO moves the pointers (and dropped
+# the old `libs` submodule for a Maven repo in Dec 2026), and a stale or missing
+# submodule fails the build with a cryptic missing-file error. Cheap when nothing
+# changed. setup.ps1 does this too, but a build invoked directly should self-heal.
+if (Get-Command git -ErrorAction SilentlyContinue) {
+  Write-Host 'Updating git submodules...' -ForegroundColor Yellow
   Push-Location $repoRoot
   try {
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & git submodule sync --recursive
     & git submodule update --init --recursive
     $ErrorActionPreference = $prev
   } finally { Pop-Location }
