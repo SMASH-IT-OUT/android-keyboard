@@ -113,7 +113,9 @@ data class LayoutEngine(
     val layoutParams: LayoutParams
 ) {
     val horizontalGap = layoutParams.gap
-    val verticalGap = layoutParams.gap * 2
+    // Samsung keyboard look: on the A52 the gap between rows is 30 px against 16 px
+    // between keys, so 1.875 times the horizontal gap (FUTO used 2).
+    val verticalGap = layoutParams.gap * 1.875f
 
     val effectiveRows = keyboard.getEffectiveRows(params.mId.mNumberRowMode)
 

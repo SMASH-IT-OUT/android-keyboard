@@ -8,12 +8,12 @@
 #   1. Microsoft OpenJDK 21 (via winget) — matches FUTO CI (gradle:8.14.3-jdk21)
 #      and Android Studio's bundled JBR 21, so both share one Gradle daemon.
 #   2. Android command-line tools -> %LOCALAPPDATA%\Android\Sdk
-#   3. SDK licenses + platform-tools, platforms;android-35, build-tools;35.0.0,
+#   3. SDK licenses + platform-tools, platforms;android-37.1, build-tools;37.0.0,
 #      ndk;28.2.13676358 and cmake;3.22.1 (the native/jni build needs the NDK +
 #      CMake; the versions mirror .ci/Dockerfile and build.gradle's ndkVersion).
 #      -Emulator adds the emulator and an Android 35 x86_64 system image.
 #   4. local.properties in the repo root (how Gradle finds the SDK — no env vars).
-#   5. Fetches the git submodules the build needs (layouts, libs, models, …).
+#   5. Fetches the git submodules the build needs (layouts, models, …).
 #
 # Usage:  setup-android.cmd            from the repo root, or
 #         setup-android.cmd -Emulator  to also provision the emulator bits.
@@ -101,8 +101,9 @@ Write-Step 'SDK packages (platform, build-tools, NDK, CMake)'
 # CMake AGP bundles by default. Without both, the native (C/C++) module fails.
 $packages = @(
   'platform-tools',
-  'platforms;android-35',
-  'build-tools;35.0.0',
+  # compileSdk 37 (minor 1) since the Dec 2026 upstream merge; mirrors .ci/Dockerfile.
+  'platforms;android-37.1',
+  'build-tools;37.0.0',
   'ndk;28.2.13676358',
   'cmake;3.22.1'
 )
@@ -125,8 +126,8 @@ if (Test-Path $localProps) {
 
 # --------------------------------------------------------- 5. git submodules
 Write-Step 'Git submodules'
-# The build needs the submodules declared in .gitmodules (keyboard layouts, the
-# android-libs .aar dependencies, voice/swipe models, translations, themes,
+# The build needs the submodules declared in .gitmodules (keyboard layouts,
+# voice/swipe models, translations, themes,
 # large resources). A clone without them fails to build, so fetch them here.
 # Some are hosted on gitlab.futo.org / Hugging Face; if one is unreachable the
 # update returns non-zero and leaves that folder empty — warn (don't abort the
@@ -150,7 +151,6 @@ if (-not $git) {
   }
   # Report which submodule paths are still empty, whatever git's exit code said.
   $subPaths = @(
-    'libs',
     'voiceinput-shared/src/main/ml',
     'java/assets/layouts',
     'translations',

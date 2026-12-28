@@ -408,6 +408,22 @@ data class PeriodKey(
 
 val TemplatePeriodKey = PeriodKey()
 
+// Samsung keyboard look: the bottom row's period is drawn like a letter key.
+val SamsungPeriodKey = PeriodKey(
+    default = BaseKey(".", attributes = KeyAttributes(style = KeyVisualStyle.Normal)),
+    alternative = BaseKey(".",
+        moreKeys = listOf(
+            "!text/keyspec_symbols_question",
+            "!text/keyspec_comma",
+            "!"),
+        attributes = KeyAttributes(
+            moreKeyMode = MoreKeyMode.OnlyExplicit,
+            fastMoreKeys = true,
+            style = KeyVisualStyle.Normal
+        )
+    )
+)
+
 val TemplateKeys = mapOf(
     "shift" to TemplateShiftKey,
     "delete" to TemplateDeleteKey,

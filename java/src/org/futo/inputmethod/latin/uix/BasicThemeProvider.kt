@@ -353,8 +353,9 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val onKeyColorHalf = Color(onKeyColor).copy(alpha = 0.5f).toArgb()
         val onKeyColorThird = Color(onKeyColor).copy(alpha = 0.33f).toArgb()
 
-        val enterKeyBackground = if(expertMode) { functionalKeyColor } else { primary }
-        val enterKeyForeground = if(expertMode) { onBackgroundThird } else { onPrimary }
+        val functionalEnterKey = advanced.functionalEnterKey && !expertMode
+        val enterKeyBackground = if(expertMode) { functionalKeyColor } else if(functionalEnterKey) { functionalKeyColor } else { primary }
+        val enterKeyForeground = if(expertMode) { onBackgroundThird } else if(functionalEnterKey) { onKeyColor } else { onPrimary }
 
         colors[R.styleable.Keyboard_Key_keyTextColor] = onKeyColor
         colors[R.styleable.Keyboard_Key_keyTextInactivatedColor] = onKeyColorHalf
@@ -432,7 +433,15 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val actionKeyRadius = 128.dp * roundness
 
         keyStyles = mapOf(
-            KeyVisualStyle.Action to if(expertMode) {
+            KeyVisualStyle.Action to if(functionalEnterKey) {
+                // Samsung keyboard look: enter drawn like shift and delete
+                makeVisualStyle(
+                    enterKeyBackground,
+                    enterKeyForeground,
+                    highlight, highlightForeground,
+                    keyCornerRadius
+                )
+            } else if(expertMode) {
                 VisualStyleDescriptor(
                     backgroundDrawable = coloredRoundedRectangle(colorScheme.outline.copy(alpha = 0.1f).toArgb(), dp(actionKeyRadius)),
                     foregroundColor    = colorScheme.onSurface.copy(alpha = 0.6f).toArgb(),

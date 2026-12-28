@@ -226,11 +226,24 @@ fun getDefaultSettingForKind(kind: KeyboardSizeSettingKind, context: Context): S
         else -> 4.0f / 5.0f
     }
 
+    // Samsung keyboard look (Smash, Dec 2026), measured on a 1080 x 2400 A52 screenshot:
+    // 15 px at each side (plus half a key gap), nothing above the number row, 24 px
+    // below the bottom row, and one letter row every 131.5 px.
+    val samsungSidePadding = minDimDp * SamsungLook.SIDE_PADDING
+    val samsungBottomPadding = minDimDp * SamsungLook.BOTTOM_PADDING
+    val samsungHeightMultiplier = run {
+        val minDimPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat()
+        val bottomPaddingPx = samsungBottomPadding.value * density
+        val defaultRowPx = (ResourceUtils.getDefaultKeyboardHeight(context.resources) - bottomPaddingPx) / 4.0f
+        val targetRowPx = minDimPx * SamsungLook.ROW_PITCH
+        if(defaultRowPx > 0.0f && targetRowPx > 0.0f) (targetRowPx / defaultRowPx) else 1.0f
+    }
+
     return when(kind) {
         KeyboardSizeSettingKind.Portrait -> SavedKeyboardSizingSettings(
             currentMode = KeyboardMode.Regular,
-            heightMultiplier = 1.0f * oldHeightMultiplier * portraitDeviceSizeHeightMultiplier,
-            paddingDp = DpRect(2.dp + extraSidePadding, 4.dp, 2.dp + extraSidePadding, 10.dp + oldBottomOffset),
+            heightMultiplier = samsungHeightMultiplier * oldHeightMultiplier * portraitDeviceSizeHeightMultiplier,
+            paddingDp = DpRect(samsungSidePadding + extraSidePadding, 0.dp, samsungSidePadding + extraSidePadding, samsungBottomPadding + oldBottomOffset),
             splitPaddingDp = DpRect(2.dp, 4.dp, 2.dp, 10.dp + oldBottomOffset),
             splitWidthFraction = portraitSplitWidthFraction,
             oneHandedDirection = OneHandedDirection.Right,
@@ -477,8 +490,10 @@ class KeyboardSizingCalculator(val context: Context, val uixManager: UixManager)
                     settings.mIsNumberRowEnabled && !settings.mIsNumberRowEnabledByUser ->
                         effectiveRows.first { it.isNumberRow }.rowHeight.guardNaN(0.5).coerceAtLeast(0.0)
 
-                    // If it's enabled by user, add only 0.5 to make the keyboard slightly less tall
-                    settings.mIsNumberRowEnabled -> 0.5
+                    // Samsung keyboard look: the number row keeps its full height and the
+                    // keyboard grows by it, so the letter rows are not squashed (FUTO added 0.5)
+                    settings.mIsNumberRowEnabled ->
+                        effectiveRows.firstOrNull { it.isNumberRow }?.rowHeight?.guardNaN(NumberRowHeight)?.coerceAtLeast(0.0) ?: NumberRowHeight
 
                     else -> 0.0
                 } +
@@ -581,7 +596,9 @@ class KeyboardSizingCalculator(val context: Context, val uixManager: UixManager)
 
         val minDp = Math.min(widthDp, heightDp)
 
-        return (minDp / 100.0f).coerceIn(3.0f, 6.0f)
+        // Samsung keyboard look: the gap between keys is 16 px on a 1080 px wide A52,
+        // so 16/1080 of the screen's short side (6.1 dp there).
+        return (minDp * SamsungLook.KEY_GAP).coerceIn(3.0f, 8.0f)
     }
 
     fun calculateSuggestionBarHeightDp(): Float {
@@ -595,4 +612,15 @@ class KeyboardSizingCalculator(val context: Context, val uixManager: UixManager)
                     && (context.getSetting(OldStyleActionsBar) == false) -> dp(2 * calculateSuggestionBarHeightDp())
             else -> dp(calculateSuggestionBarHeightDp())
         }
+}
+
+/**
+ * Samsung keyboard look (Smash, Dec 2026): sizes measured on a 1080 x 2400 Samsung A52
+ * screenshot, as fractions of the screen's short side.
+ */
+object SamsungLook {
+    const val KEY_GAP = 16.0f / 1080.0f
+    const val SIDE_PADDING = 15.0f / 1080.0f
+    const val BOTTOM_PADDING = 24.0f / 1080.0f
+    const val ROW_PITCH = 131.5f / 1080.0f
 }

@@ -42,4 +42,8 @@ data class AdvancedThemeOptions(
     val hintWeight: Float? = null,
 
     val centerHints: Boolean = false,
+
+    // Samsung keyboard look: draw enter like the other functional keys (same colour and
+    // corners) instead of a pill in the primary colour.
+    val functionalEnterKey: Boolean = false,
 )
